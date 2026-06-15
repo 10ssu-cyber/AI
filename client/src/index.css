@@ -1,0 +1,277 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --green: #2dbe60;
+  --green-dark: #1f9b4d;
+  --bg: #f5f6f8;
+  --border: #e2e4e9;
+  --text: #2b2f33;
+  --muted: #8a9099;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #2f3338;
+  color: #d7dadd;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-header {
+  padding: 18px 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 6px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.icon-btn {
+  background: none;
+  border: none;
+  color: #d7dadd;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+.notebook-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+.notebook-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.notebook-list li:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.notebook-list li.active {
+  background: var(--green);
+  color: #fff;
+}
+.nb-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nb-count {
+  font-size: 12px;
+  color: var(--muted);
+}
+.notebook-list li.active .nb-count {
+  color: #eafff0;
+}
+.del-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+.notebook-list li:hover .del-btn,
+.note-list li:hover .del-btn {
+  opacity: 0.6;
+}
+.del-btn:hover {
+  opacity: 1 !important;
+}
+
+/* ---------- Note list pane ---------- */
+.note-list-pane {
+  width: 320px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.note-list-header {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.primary-btn {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary-btn:hover {
+  background: var(--green-dark);
+}
+.primary-btn:disabled {
+  background: #c9cdd2;
+  cursor: not-allowed;
+}
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.note-list li {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.note-list li:hover {
+  background: #fafbfc;
+}
+.note-list li.active {
+  background: #eaf7ef;
+  border-left: 3px solid var(--green);
+}
+.note-list li.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px 14px;
+  cursor: default;
+}
+.note-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.note-title {
+  font-weight: 600;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-preview {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-date {
+  color: #b3b8bf;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* ---------- Editor pane ---------- */
+.editor-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.editor-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.title-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 24px;
+  font-weight: 700;
+}
+.save-state {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.editor-toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 8px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.editor-toolbar button {
+  min-width: 34px;
+  height: 30px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.editor-toolbar button:hover {
+  background: var(--bg);
+}
+.editor-body {
+  flex: 1;
+  padding: 20px 28px;
+  overflow-y: auto;
+  outline: none;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.editor-body:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+.placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
