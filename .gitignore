@@ -4,3 +4,7 @@ client/dist/
 .env
 *.log
 .DS_Store
+
+# 사내망 TLS 프록시(KONA-PROXY) CA 등 로컬 전용 인증서
+certs/
+run-local.sh

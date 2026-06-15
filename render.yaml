@@ -1,11 +1,10 @@
-# Render Blueprint — all resources pinned to the FREE plan.
-# Deploy: push to GitHub, then in Render → "New +" → "Blueprint" → select this repo.
-
-databases:
-  - name: notepad-db
-    plan: free # free PostgreSQL instance
-    databaseName: notepad
-    user: notepad
+# Render Blueprint — free web service backed by Turso (libSQL).
+# Deploy: push to GitHub, then Render → "New +" → "Blueprint" → select this repo.
+#
+# Set the two secret env vars in the Render dashboard (they are marked
+# sync: false so they are NOT stored in git):
+#   TURSO_DATABASE_URL  = libsql://<your-db>.turso.io
+#   TURSO_AUTH_TOKEN    = <token from `turso db tokens create <db>`>
 
 services:
   - type: web
@@ -15,9 +14,9 @@ services:
     buildCommand: npm install && npm run build
     startCommand: npm start
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: notepad-db
-          property: connectionString
       - key: NODE_ENV
         value: production
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

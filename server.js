@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
-import { pool, initDb } from "./db.js";
+import { query, initDb } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -12,9 +12,9 @@ app.use(express.json({ limit: "5mb" }));
 
 app.get("/api/notebooks", async (_req, res, next) => {
   try {
-    const { rows } = await pool.query(
+    const { rows } = await query(
       `SELECT nb.id, nb.name, nb.created_at,
-              COUNT(n.id)::int AS note_count
+              COUNT(n.id) AS note_count
          FROM notebooks nb
          LEFT JOIN notes n ON n.notebook_id = nb.id
          GROUP BY nb.id
@@ -30,7 +30,7 @@ app.post("/api/notebooks", async (req, res, next) => {
   try {
     const name = (req.body.name || "").trim();
     if (!name) return res.status(400).json({ error: "name is required" });
-    const { rows } = await pool.query(
+    const { rows } = await query(
       "INSERT INTO notebooks (name) VALUES ($1) RETURNING id, name, created_at",
       [name]
     );
@@ -44,7 +44,7 @@ app.put("/api/notebooks/:id", async (req, res, next) => {
   try {
     const name = (req.body.name || "").trim();
     if (!name) return res.status(400).json({ error: "name is required" });
-    const { rows } = await pool.query(
+    const { rows } = await query(
       "UPDATE notebooks SET name = $1 WHERE id = $2 RETURNING id, name, created_at",
       [name, req.params.id]
     );
@@ -57,7 +57,9 @@ app.put("/api/notebooks/:id", async (req, res, next) => {
 
 app.delete("/api/notebooks/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM notebooks WHERE id = $1", [req.params.id]);
+    // SQLite foreign-key cascade is off by default, so remove child notes first.
+    await query("DELETE FROM notes WHERE notebook_id = $1", [req.params.id]);
+    await query("DELETE FROM notebooks WHERE id = $1", [req.params.id]);
     res.status(204).end();
   } catch (err) {
     next(err);
@@ -78,11 +80,11 @@ app.get("/api/notes", async (req, res, next) => {
     }
     if (q && q.trim()) {
       params.push(`%${q.trim()}%`);
-      conditions.push(`(title ILIKE $${params.length} OR content ILIKE $${params.length})`);
+      conditions.push(`(title LIKE $${params.length} OR content LIKE $${params.length})`);
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-    const { rows } = await pool.query(
+    const { rows } = await query(
       `SELECT id, notebook_id, title, content, created_at, updated_at
          FROM notes
          ${where}
@@ -97,7 +99,7 @@ app.get("/api/notes", async (req, res, next) => {
 
 app.get("/api/notes/:id", async (req, res, next) => {
   try {
-    const { rows } = await pool.query("SELECT * FROM notes WHERE id = $1", [req.params.id]);
+    const { rows } = await query("SELECT * FROM notes WHERE id = $1", [req.params.id]);
     if (!rows.length) return res.status(404).json({ error: "not found" });
     res.json(rows[0]);
   } catch (err) {
@@ -109,7 +111,7 @@ app.post("/api/notes", async (req, res, next) => {
   try {
     const { notebook_id, title = "", content = "" } = req.body;
     if (!notebook_id) return res.status(400).json({ error: "notebook_id is required" });
-    const { rows } = await pool.query(
+    const { rows } = await query(
       `INSERT INTO notes (notebook_id, title, content)
          VALUES ($1, $2, $3)
          RETURNING *`,
@@ -124,12 +126,12 @@ app.post("/api/notes", async (req, res, next) => {
 app.put("/api/notes/:id", async (req, res, next) => {
   try {
     const { title, content, notebook_id } = req.body;
-    const { rows } = await pool.query(
+    const { rows } = await query(
       `UPDATE notes
           SET title       = COALESCE($1, title),
               content     = COALESCE($2, content),
               notebook_id = COALESCE($3, notebook_id),
-              updated_at  = now()
+              updated_at  = strftime('%Y-%m-%dT%H:%M:%fZ','now')
         WHERE id = $4
         RETURNING *`,
       [title ?? null, content ?? null, notebook_id ?? null, req.params.id]
@@ -143,7 +145,7 @@ app.put("/api/notes/:id", async (req, res, next) => {
 
 app.delete("/api/notes/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM notes WHERE id = $1", [req.params.id]);
+    await query("DELETE FROM notes WHERE id = $1", [req.params.id]);
     res.status(204).end();
   } catch (err) {
     next(err);
